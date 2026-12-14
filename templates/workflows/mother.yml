@@ -1,4 +1,4 @@
-# Copy to .github/workflows/mother.yml in a project. Pin both refs to the same Mother version.
+# Copy to .github/workflows/mother.yml in a project. Pin both refs to the same exact Mother release tag.
 # Replace the commands with the project's own; leave a command empty to skip it.
 name: mother
 on:
@@ -13,9 +13,9 @@ concurrency:
   cancel-in-progress: true
 jobs:
   fast-lane:
-    uses: Mother-HQ/os/.github/workflows/fast-lane.yml@v0.1
+    uses: Mother-HQ/os/.github/workflows/fast-lane.yml@v0.1.1
     with:
-      mother-ref: v0.1
+      mother-ref: v0.1.1
       node-version: "22"
       risk-map: risk-map.yaml
       install: npm ci

@@ -4,7 +4,7 @@ The operating system for online businesses built mostly by AI agents. Projects p
 
 Mother works by **enforcing** more than instructing: shared CI checks and agent hooks block the mistakes, a few small skills run the recurring procedures, and the full rules live in [`docs/OS.md`](docs/OS.md) for people to read. Agents load only the section a task needs.
 
-## What is here (v0.1)
+## What is here (v0.1.x)
 
 | Path | What it does | OS section |
 |---|---|---|
@@ -27,7 +27,7 @@ Run the **mother-setup-project** skill in the project repo, or do it by hand:
 Pull-request labels the checks read: `risk:L0`…`risk:L3` (declared level; may only raise the computed one) and `oracle-change` (a separate, founder-approved PR that changes tests or fixtures).
 
 ## Versions
-Projects pin a release tag, for example `@v0.1`, in both the workflow `uses:` line and `mother-ref`. Upgrading Mother in a project is an L2 change the founder approves. Every release is listed in [CHANGELOG.md](CHANGELOG.md).
+Projects pin an exact release tag, for example `@v0.1.1`, in both the workflow `uses:` line and `mother-ref`. There are no moving tags: a project gets a new Mother release only when it upgrades. Upgrading Mother in a project is an L2 change the founder approves. Every release is listed in [CHANGELOG.md](CHANGELOG.md).
 
 ## Agent tools other than Claude Code
 The guard is written for Claude Code's `PreToolUse` hook and reads the command from the hook's JSON. Other agents (Codex, Gemini CLI, Copilot) need an adapter for their own hook or rules format; until one ships, run those agents only in containers without production credentials (OS §6.3). Skills use the open `SKILL.md` format.
