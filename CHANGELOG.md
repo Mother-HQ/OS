@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.1.2 — 2026-12-14
+- Command guard: optional project allowlist, `.claude/mother-guard-allow.json`. Each entry names one rule and a pattern that must match the whole command, so a chained command is still checked. Broken, too-broad (`.*`) or unknown-rule entries allow nothing. Found in UNAVI's shadow run: the guard would stop the clean-up of disposable test databases.
+- `check(command, allow)` takes the allowlist; new `loadAllow(projectDir)`. 82 tests.
+
 ## v0.1.1 — 2026-12-14
 - Projects pin an exact release tag (`@v0.1.1`); the moving `v0.1` tag is dropped. The v0.1.0 CI template pointed at `@v0.1`, which does not exist.
 - `mother-ref` is now a required input of the fast-lane workflow, so it cannot drift from the `uses:` tag.

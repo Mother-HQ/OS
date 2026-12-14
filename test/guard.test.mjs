@@ -34,3 +34,53 @@ test('hook protocol: exit 0 for safe and non-shell tools', () => {
   assert.equal(spawnSync('node', ['hooks/pre-command-guard.mjs'], { input: JSON.stringify({ tool_name: 'Bash', tool_input: { command: 'npm test' } }) }).status, 0);
   assert.equal(spawnSync('node', ['hooks/pre-command-guard.mjs'], { input: JSON.stringify({ tool_name: 'Edit', tool_input: { file_path: 'x' } }) }).status, 0);
 });
+
+// Project allowlist (.claude/mother-guard-allow.json)
+import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { loadAllow } from '../hooks/pre-command-guard.mjs';
+
+const project = (entries) => {
+  const dir = mkdtempSync(join(tmpdir(), 'mother-allow-'));
+  mkdirSync(join(dir, '.claude'));
+  writeFileSync(join(dir, '.claude', 'mother-guard-allow.json'), typeof entries === 'string' ? entries : JSON.stringify(entries));
+  return dir;
+};
+const gateAllow = [
+  { rule: 'rm-recursive-outside-workspace', pattern: 'rm -rf /tmp/gate-[A-Za-z0-9._-]+', why: 'gate clean-up' },
+  { rule: 'sql-destructive', pattern: "psql [^;&|`$]* -c 'DROP DATABASE columbus_gate[a-z0-9_]*'", why: 'disposable gate database' },
+];
+
+test('allowlist: a listed command passes', () => {
+  const allow = loadAllow(project(gateAllow));
+  assert.equal(check('rm -rf /tmp/gate-fp9a', allow).blocked, false);
+  assert.deepEqual(check('rm -rf /tmp/gate-fp9a', allow).allowed, ['rm-recursive-outside-workspace']);
+  assert.equal(check("psql -h 127.0.0.1 -p 5544 -c 'DROP DATABASE columbus_gate_ii10'", allow).blocked, false);
+});
+test('allowlist: anything outside the pattern is still blocked', () => {
+  const allow = loadAllow(project(gateAllow));
+  for (const c of ['rm -rf /tmp/other', 'rm -rf /', 'rm -rf /tmp/gate-x; rm -rf /', 'rm -rf /tmp/gate-x && rm -rf ~',
+                   "psql -c 'DROP DATABASE columbus_prod'", 'git push --force origin main'])
+    assert.equal(check(c, allow).blocked, true, c);
+});
+test('allowlist: an entry covers only its own rule', () => {
+  const allow = loadAllow(project([{ rule: 'sql-destructive', pattern: 'rm -rf /tmp/gate-[a-z0-9]+' }]));
+  assert.equal(check('rm -rf /tmp/gate-x', allow).blocked, true);
+});
+test('allowlist: broken, broad or unknown entries allow nothing', () => {
+  assert.deepEqual(loadAllow(project('not json')), []);
+  assert.deepEqual(loadAllow(project({ rule: 'x' })), []);
+  assert.deepEqual(loadAllow(project([{ rule: 'rm-recursive-outside-workspace', pattern: '.*' }])), []);
+  assert.deepEqual(loadAllow(project([{ rule: 'no-such-rule', pattern: 'rm -rf /tmp/gate-x' }])), []);
+  assert.deepEqual(loadAllow(project([{ rule: 'rm-recursive-outside-workspace', pattern: '([' }])), []);
+  assert.deepEqual(loadAllow(join(tmpdir(), 'no-such-project-dir')), []);
+});
+test('allowlist: the hook reads it from CLAUDE_PROJECT_DIR', () => {
+  const dir = project(gateAllow);
+  const run = (command) => spawnSync('node', ['hooks/pre-command-guard.mjs'], {
+    input: JSON.stringify({ tool_name: 'Bash', tool_input: { command } }), env: { ...process.env, CLAUDE_PROJECT_DIR: dir },
+  }).status;
+  assert.equal(run('rm -rf /tmp/gate-abc'), 0);
+  assert.equal(run('rm -rf /tmp/elsewhere'), 2);
+});
