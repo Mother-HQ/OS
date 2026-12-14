@@ -1,0 +1,9 @@
+/* The globe sits behind the content. Until the first WebGL frame, a CSS-only fallback shows a soft disc,
+   so the page looks finished at first paint and stays finished if WebGL is unavailable. */
+.daylight-globe{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(circle at 50% 50%,rgba(63,151,160,.18) 0,rgba(63,151,160,.06) 38%,transparent 40%)}
+.daylight-globe canvas{width:100%;height:100%;display:block;opacity:0;transition:opacity .8s ease;pointer-events:auto}
+.daylight-globe canvas[data-ready]{opacity:1}
+/* Content above it */
+.daylight-globe ~ *{position:relative;z-index:1}
+@media (prefers-reduced-motion:reduce){.daylight-globe canvas{transition:none}}
