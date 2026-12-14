@@ -1,0 +1,23 @@
+version: 1                          # this file is itself an L2 surface; globs and patterns are examples, stack packs replace them
+default_unmapped: L1
+default_unmapped_server: L2
+surfaces:
+  presentation:   {level: L0, globs: ["**/*.css", "public/**", "docs/**"]}
+  ui_logic:       {level: L1, globs: ["src/components/**", "app/screens/**"]}
+  server_logic:   {level: L1, globs: ["src/server/**", "workers/**"]}
+  schema:         {level: L2, escalate_to: L3, globs: ["migrations/**"],
+                   content: ["DROP ", "TRUNCATE", "ALTER .* DROP", "RENAME", "ALTER .* TYPE", "UPDATE (?!.*WHERE)", "DELETE (?!.*WHERE)"]}
+  authz:          {level: L2, escalate_to: L3, globs: ["**/auth/**", "**/policies/**"]}
+  money:          {level: L2, escalate_to: L3, globs: ["**/billing/**", "**/ledger/**"],
+                   content: ["parseFloat", "toFixed"]}
+  messaging:      {level: L2, escalate_to: L3, globs: ["**/email/**", "**/notifications/**"]}
+  ai_behaviour:   {level: L2, globs: ["prompts/**", "**/model-config.*"]}
+  integrations:   {level: L2, globs: ["**/adapters/**", "**/webhooks/**"]}
+  dependencies:   {level: L2, globs: ["**/package.json", "**/*.lock", "**/requirements*.txt"]}
+  ci_agent_infra: {level: L2, globs: [".github/**", "infra/**", "AGENTS.md", "risk-map.yaml"]}
+  mobile_release: {level: L2, globs: ["**/Info.plist", "**/AndroidManifest.xml"]}
+  secrets:        {level: L2, escalate_to: L3, globs: ["**/secrets/**", "**/*.env.example"], content: ["BEGIN PRIVATE KEY"]}
+  oracle:         {modifier: true, applies_to: modified_or_deleted,   # adding tests for new behaviour is NOT an oracle change
+                   globs: ["**/*.test.*", "tests/fixtures/**", "**/__snapshots__/**", "evals/**", "docs/spec/**", "risk-map.yaml"],
+                   content_signals: [test_deleted, assertion_count_drop, skip_or_only_added, expected_value_changed]}  # = TS-03
+review_checklists: {authz: docs/checklists/authz.md, money: docs/checklists/money.md}
