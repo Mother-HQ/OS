@@ -11,7 +11,7 @@ Mother works by **enforcing** more than instructing: shared CI checks and agent 
 | `.github/workflows/fast-lane.yml` | Reusable CI: risk level, test-integrity check, secret scan, then the project's typecheck, lint and fast tests | §2.3–2.4 |
 | `scripts/classify-risk.mjs` | Computes the change level L0–L3 from the project's `risk-map.yaml`. The computed level is a floor | §2.1–2.2 |
 | `scripts/test-integrity.mjs` | Fails a PR that deletes tests, drops assertions, adds skips or changes fixtures, unless it is a separate `oracle-change` PR | TS-03 |
-| `hooks/pre-command-guard.mjs` | Agent hook that blocks destructive shell commands before they run | §6.3 |
+| `hooks/pre-command-guard.mjs` | Agent hook that blocks destructive shell commands before they run. A project can allow exact commands it needs in `.claude/mother-guard-allow.json` (one rule and a whole-command pattern per entry; changing the file is L2) | §6.3 |
 | `skills/` | `mother-setup-project`, `mother-classify-risk`, `mother-decision-summary` | §9, §2, §7 |
 | `templates/` | AGENTS.md, risk-map.yaml, CI caller, Claude Code settings, task card, ADR, lesson, rejected idea, decision summary, continuity plan | Appendix |
 | `checklists/spend-caps.md` | Day-one spend stops and alerts | §3.14 |

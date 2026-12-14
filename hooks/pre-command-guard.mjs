@@ -1,9 +1,16 @@
 #!/usr/bin/env node
 // Mother pre-command guard (OS §6.3). Blocks destructive shell commands before an agent runs them.
 // Claude Code PreToolUse hook: reads the hook JSON on stdin; exit 2 blocks and stderr is shown to the agent.
-// Also usable as a library: import { check } from './pre-command-guard.mjs'.
+// Also usable as a library: import { check, loadAllow } from './pre-command-guard.mjs'.
+//
+// Project allowlist (optional): .claude/mother-guard-allow.json in the project, for commands a project really needs,
+// such as cleaning up its own disposable test databases. Each entry names ONE rule and a pattern that must match the
+// WHOLE command (it is anchored), so a chained command ("allowed; something else") is still checked:
+//   [{ "rule": "rm-recursive-outside-workspace", "pattern": "rm -rf /tmp/gate-[A-Za-z0-9._-]+", "why": "gate clean-up" }]
+// The allowlist is agent configuration: changing it is an L2 change the founder approves. A broken file allows nothing.
 
 import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const RULES = [
@@ -96,13 +103,29 @@ const RULES = [
   },
 ];
 
-export function check(command) {
-  if (typeof command !== 'string' || !command.trim()) return { blocked: false, hits: [] };
+// Reads the project allowlist. Entries that are malformed, too broad or name an unknown rule are dropped.
+export function loadAllow(projectDir) {
+  let list;
+  try { list = JSON.parse(readFileSync(join(projectDir, '.claude', 'mother-guard-allow.json'), 'utf8')); } catch { return []; }
+  if (!Array.isArray(list)) return [];
+  const ids = new Set(RULES.map((r) => r.id));
+  return list.flatMap((e) => {
+    if (!e || !ids.has(e.rule) || typeof e.pattern !== 'string' || e.pattern.length < 8) return [];
+    if (/^\^?\.?[*+]\$?$/.test(e.pattern)) return []; // ".*" and the like allow everything
+    try { return [{ rule: e.rule, re: new RegExp(`^(?:${e.pattern})$`), why: String(e.why || '') }]; } catch { return []; }
+  });
+}
+
+export function check(command, allow = []) {
+  if (typeof command !== 'string' || !command.trim()) return { blocked: false, hits: [], allowed: [] };
   const normalised = command.replace(/\\\n/g, ' ');
-  const hits = RULES.filter((r) => {
+  const all = RULES.filter((r) => {
     try { return r.test(normalised); } catch { return false; }
   }).map((r) => ({ id: r.id, why: r.why }));
-  return { blocked: hits.length > 0, hits };
+  const whole = normalised.trim();
+  const isAllowed = (h) => allow.some((a) => a.rule === h.id && a.re.test(whole));
+  const hits = all.filter((h) => !isAllowed(h));
+  return { blocked: hits.length > 0, hits, allowed: all.filter(isAllowed).map((h) => h.id) };
 }
 
 function main() {
@@ -113,7 +136,7 @@ function main() {
   const tool = payload.tool_name || payload.toolName || '';
   if (tool && !/^(Bash|PowerShell|shell|run_shell_command|exec)$/i.test(tool)) process.exit(0);
   const command = payload.tool_input?.command ?? payload.toolInput?.command ?? payload.command ?? '';
-  const { blocked, hits } = check(command);
+  const { blocked, hits } = check(command, loadAllow(process.env.CLAUDE_PROJECT_DIR || process.cwd()));
   if (!blocked) process.exit(0);
   const lines = hits.map((h) => `- ${h.id}: ${h.why}`).join('\n');
   process.stderr.write(

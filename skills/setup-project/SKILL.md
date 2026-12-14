@@ -22,7 +22,7 @@ Copy from Mother (same version as the CI caller), filling every placeholder from
 1. `templates/AGENTS.md` → `AGENTS.md`. Keep it under ~100–120 lines. If the repo already has an entry file, merge into it and keep only non-inferable content; point `CLAUDE.md` or other tool files to `AGENTS.md` instead of duplicating it.
 2. `templates/risk-map.yaml` → `risk-map.yaml`. Replace the example globs with the real paths from step 1. Every surface present must map at least one path.
 3. `templates/workflows/mother.yml` → `.github/workflows/mother.yml`, with the real commands. If the existing CI already runs typecheck, lint or tests, leave those inputs empty to avoid duplicate runs.
-4. `hooks/pre-command-guard.mjs` → `.claude/hooks/mother-guard.mjs`, and merge `templates/claude-settings.json` into `.claude/settings.json` (keep existing settings).
+4. `hooks/pre-command-guard.mjs` → `.claude/hooks/mother-guard.mjs`, and merge `templates/claude-settings.json` into `.claude/settings.json` (keep existing settings). If the project has destructive commands it truly needs (for example deleting its own disposable test databases), list each exact command shape in `.claude/mother-guard-allow.json`; never a broad pattern.
 5. Create `docs/decision-log.md`, `docs/adr/`, `docs/out-of-scope/`, `lessons/registry.yaml` (empty list) and `tasks/` if missing.
 
 ## 3. Prove it works (before asking for approval)
