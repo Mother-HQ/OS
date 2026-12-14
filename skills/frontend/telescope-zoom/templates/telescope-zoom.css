@@ -1,0 +1,41 @@
+/* Telescope zoom on scroll: a pinned scene where scrolling pulls the viewer into a picture made of nested rings,
+   while small images fly past the camera and the headline splits apart.
+   Effect after Telescope's intro (see SKILL.md); written from scratch on CSS scroll-driven animations, no library.
+   The whole effect is driven by one number, --p, from 0 to 1, set by the browser's scroll timeline
+   (or by telescope-zoom.js in browsers without scroll-driven animations). */
+
+@property --p{syntax:'<number>';inherits:true;initial-value:0}
+
+.tz{height:300vh;position:relative;view-timeline-name:--tz}           /* scroll length of the effect = 200vh */
+.tz__stage{position:sticky;top:0;height:100vh;overflow:hidden;display:grid;place-items:center;
+  animation:tz-p linear both;animation-timeline:--tz;animation-range:contain 0% contain 100%}
+@keyframes tz-p{from{--p:0}to{--p:1}}
+
+/* The picture: the same image six times, each copy smaller and softly masked, so it reads as rings of a lens.
+   As --p grows the whole stack scales from 0 to 1 and the rings come into focus from the inside out. */
+.tz__media{position:absolute;inset:0;z-index:0;scale:calc(var(--p) * var(--p) * (3 - 2 * var(--p)))}  /* smoothstep */
+.tz__layer{position:absolute;inset:0;background:var(--tz-image) 50% 50%/cover no-repeat}
+.tz__layer:not(:first-child){
+  -webkit-mask:radial-gradient(closest-side,#000 70%,transparent 100%);mask:radial-gradient(closest-side,#000 70%,transparent 100%);
+  filter:blur(calc(2px * (1 - clamp(0, (var(--p) - .6 - var(--k,0) * .05) * 3, 1))))}
+.tz__layer:nth-child(2){scale:1;--k:5}  .tz__layer:nth-child(3){scale:.85;--k:4}  .tz__layer:nth-child(4){scale:.6;--k:3}
+.tz__layer:nth-child(5){scale:.45;--k:2} .tz__layer:nth-child(6){scale:.3;--k:1}   .tz__layer:nth-child(7){scale:.15;--k:0}
+
+/* Headline: two halves that slide apart towards the edges */
+.tz__title{position:relative;z-index:2;display:flex;margin:0;font-size:clamp(28px,3vw,56px);font-weight:600;translate:0 -15%;color:var(--tz-ink,#fff)}
+.tz__title span{display:inline-block}
+.tz__title .l{translate:calc(var(--p) * (-66vw + 100%) - .5vw) 0}
+.tz__title .r{translate:calc(var(--p) * (66vw - 100%)) 0}
+
+/* Small images that fly towards and past the camera, the centre ones first */
+.tz__float{position:absolute;inset:0;z-index:1;perspective:100vh;pointer-events:none}
+.tz__float img{position:absolute;width:10vw;left:var(--x);top:var(--y);transform-style:preserve-3d;backface-visibility:hidden;
+  transform:translateZ(calc(100vh * clamp(0, (var(--p) - var(--d,0)) / .8, 1)))}
+
+@media (max-width:768px){.tz__float img{width:20vw}.tz__title{font-size:9vw}
+  .tz__title .l{translate:calc(var(--p) * (-100vw + 100%) - .5vw) 0}.tz__title .r{translate:calc(var(--p) * (100vw - 100%)) 0}}
+
+/* Reduced motion: no pinned scroll; show the finished picture */
+@media (prefers-reduced-motion:reduce){
+  .tz{height:auto}.tz__stage{position:relative;animation:none;--p:1}.tz__float{display:none}
+}

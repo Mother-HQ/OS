@@ -6,6 +6,9 @@ Reusable, measured effects taken from Mother projects and rebuilt as plug-in tem
 |---|---|---|
 | [glow-mark-signin](glow-mark-signin/SKILL.md) | Split sign-in page with an outlined logo lit by a light that follows the mouse | ~1 kB JS, no library |
 | [daylight-globe](daylight-globe/SKILL.md) | Particle-globe background lit by the real sun, with optional live markers | ~3 kB JS + 15.6 kB data, no library |
+| [magnetic-3d-grid](magnetic-3d-grid/SKILL.md) | Gallery floating in 3D that tilts with the mouse, magnetic hover, click-to-preview | 1.5 kB JS + 0.8 kB CSS, no library |
+| [telescope-zoom](telescope-zoom/SKILL.md) | Pinned intro that zooms into a picture of nested rings as you scroll | 0.8 kB CSS + 0.4 kB fallback JS |
+| [scroll-story](scroll-story/SKILL.md) | Seven scroll-storytelling patterns in plain CSS (reveal, pinned steps, progress bar…) | 0.8 kB CSS + 0.5 kB fallback JS |
 
 ## Rules for every moving background or effect (OS §3.4, §3.12)
 1. **Load after the page is usable:** dynamic import on idle or on first interaction; a CSS fallback is visible from the first paint.
