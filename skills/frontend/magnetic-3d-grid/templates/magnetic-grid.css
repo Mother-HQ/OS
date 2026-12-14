@@ -1,0 +1,34 @@
+/* Magnetic 3D grid. Items sit on a 50 × 50 grid; place each with --row / --col (top-left cell) and optional --rows / --cols span. */
+.mgrid{position:relative;height:100vh;display:grid;grid-template-columns:repeat(50,2%);grid-template-rows:repeat(50,2%);
+  perspective:1000px;overflow:hidden;transition:opacity .6s ease}
+.mgrid.is-hidden{opacity:0;pointer-events:none}
+.mgrid__item{grid-area:var(--row)/var(--col)/span var(--rows,12)/span var(--cols,5);position:relative;display:block;will-change:transform}
+.mgrid__img{width:100%;height:100%;background-size:cover;background-position:50% 50%;
+  transition:scale .8s cubic-bezier(.19,1,.22,1)}
+.mgrid__item.is-hover .mgrid__img{scale:1.1}
+.mgrid__item:focus-visible{outline:2px solid var(--accent,#fff);outline-offset:4px}
+/* Title beside the item on hover or keyboard focus */
+.mgrid__item::after{content:attr(data-title);position:absolute;left:100%;top:0;margin-left:10px;white-space:nowrap;
+  font-size:14px;opacity:0;translate:-6px 0;transition:opacity .3s,translate .3s;pointer-events:none}
+.mgrid__item.is-hover::after,.mgrid__item:focus-visible::after{opacity:1;translate:0 0}
+
+/* Entrance: items scale down from 1.5 and fade in, from the centre outwards (set --i on each item: its distance rank) */
+.mgrid.is-ready .mgrid__item{animation:mgrid-in 1.2s cubic-bezier(.19,1,.22,1) both;animation-delay:calc(var(--i,0) * 35ms)}
+@keyframes mgrid-in{from{opacity:0;scale:1.5}}
+
+/* Preview */
+.mgrid-preview{position:fixed;inset:0;display:grid;place-items:center;padding:6vw;background:var(--ground,#111)}
+.mgrid-preview[hidden]{display:none}
+.mgrid-preview__img{width:min(60vw,720px);aspect-ratio:4/3;background-size:cover;background-position:50% 50%}
+::view-transition-group(mgrid-active){animation-duration:.9s;animation-timing-function:cubic-bezier(.77,0,.18,1)}
+
+@media (prefers-reduced-motion:reduce){
+  .mgrid.is-ready .mgrid__item{animation:none}
+  .mgrid__img{transition:none}
+}
+/* Phones: no mouse, so a simple scrollable grid instead of the 3D field */
+@media (max-width:700px){
+  .mgrid{height:auto;grid-template-columns:repeat(2,1fr);grid-template-rows:none;gap:12px;perspective:none;overflow:visible}
+  .mgrid__item{grid-area:auto;aspect-ratio:3/4;transform:none!important}
+  .mgrid__item::after{display:none}
+}

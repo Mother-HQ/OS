@@ -1,0 +1,67 @@
+/* Scroll-story kit: scroll-driven effects in plain CSS, run by the browser off the main thread.
+   Patterns from NRK's scrollytelling (Chrome case study) and Adam Argyle's scroll-driven animation notebook;
+   the code here is our own. Everything sits behind two guards:
+   1. @supports (animation-timeline: view()) — older browsers get scroll-story.js, which sets the same variables;
+   2. prefers-reduced-motion: no-preference — otherwise content is shown complete and still. */
+
+@property --sp{syntax:'<number>';inherits:true;initial-value:0}   /* progress of a story step, 0 → 1 */
+
+@media (prefers-reduced-motion:no-preference){
+@supports (animation-timeline: view()){
+
+  /* 1. Reveal: fade and rise as the element enters the viewport (NRK text fade) */
+  .ss-reveal{animation:ss-rise linear both;animation-timeline:view();animation-range:entry 0% entry 100%}
+  @keyframes ss-rise{from{opacity:0;translate:0 2.5rem}}
+
+  /* 2. Leave: the title page lifts away as you scroll past it, like a film poster */
+  .ss-leave{animation:ss-out linear both;animation-timeline:view();animation-range:exit 0% exit 100%}
+  @keyframes ss-out{to{opacity:0;translate:0 -3rem;scale:.96}}
+
+  /* 3. Headline letters: each letter scales and turns into place (wrap letters in <span style="--i:n">) */
+  .ss-letters span{display:inline-block;animation:ss-letter linear both;animation-timeline:view();
+    animation-range:entry calc(var(--i,0) * 4%) entry calc(40% + var(--i,0) * 4%)}
+  @keyframes ss-letter{from{opacity:0;scale:.4;rotate:-12deg}}
+
+  /* 4. Reading progress bar for the whole page */
+  .ss-progress{position:fixed;inset:0 0 auto;height:3px;transform-origin:0 50%;background:var(--accent,#3f97a0);z-index:50;
+    animation:ss-grow linear both;animation-timeline:scroll(root block)}
+  @keyframes ss-grow{from{scale:0 1}}
+
+  /* 5. Sticky story: a pinned stage whose steps advance with scroll (NRK's building whose lights go out one by one).
+        The section's height sets the scroll length; children read --sp (0 → 1) and --step-* to change state. */
+  .ss-story{position:relative;height:var(--ss-length,300vh);view-timeline-name:--ss}
+  .ss-story__stage{position:sticky;top:0;height:100vh;overflow:hidden;
+    animation:ss-progress linear both;animation-timeline:--ss;animation-range:contain 0% contain 100%}
+  @keyframes ss-progress{from{--sp:0}to{--sp:1}}
+  /* each .ss-step[style="--at:.3"] switches on once progress passes --at */
+  .ss-step{opacity:clamp(0, (var(--sp) - var(--at,0)) * 12, 1);transition:none}
+
+  /* 6. Carousel focus: in a horizontal scroll-snap row, the centred card is full strength, the rest dim */
+  .ss-carousel{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory}
+  .ss-carousel>*{flex:0 0 min(80%,360px);scroll-snap-align:center;
+    animation:ss-focus linear both;animation-timeline:view(inline);animation-range:cover 0% cover 100%}
+  @keyframes ss-focus{0%,100%{opacity:.35;scale:.92}45%,55%{opacity:1;scale:1}}
+
+  /* 7. Depth stack: layers approach from far away as you scroll (Argyle's "z-stack" idea) */
+  .ss-zstack{perspective:800px}
+  .ss-zstack>*{animation:ss-approach linear both;animation-timeline:view();animation-range:entry 0% cover 50%}
+  @keyframes ss-approach{from{transform:translateZ(-600px);opacity:0}}
+}
+}
+
+/* Fallback path (scroll-story.js sets --sp on .ss-story__stage and adds .ss-in to revealed elements) */
+@media (prefers-reduced-motion:no-preference){
+@supports not (animation-timeline: view()){
+  .ss-reveal{opacity:0;translate:0 2.5rem;transition:opacity .6s ease,translate .6s ease}
+  .ss-reveal.ss-in{opacity:1;translate:0 0}
+  .ss-story{position:relative;height:var(--ss-length,300vh)}
+  .ss-story__stage{position:sticky;top:0;height:100vh;overflow:hidden}
+  .ss-step{opacity:clamp(0, (var(--sp) - var(--at,0)) * 12, 1)}
+}
+}
+
+/* Reduced motion: steps all shown, no pinning */
+@media (prefers-reduced-motion:reduce){
+  .ss-story{height:auto}.ss-story__stage{position:relative;height:auto}.ss-step{opacity:1}
+  .ss-progress{display:none}
+}

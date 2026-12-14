@@ -1,0 +1,23 @@
+<!-- Telescope zoom: minimal markup. Replace the image URLs; keep 6 layers (one base + 5 rings is also fine). -->
+<section class="tz" aria-label="Introduction">
+  <div class="tz__stage">
+    <div class="tz__media" style="--tz-image:url('/img/hero.webp')" aria-hidden="true">
+      <div class="tz__layer"></div>
+      <div class="tz__layer"></div><div class="tz__layer"></div><div class="tz__layer"></div>
+      <div class="tz__layer"></div><div class="tz__layer"></div><div class="tz__layer"></div>
+    </div>
+    <div class="tz__float" aria-hidden="true">
+      <!-- --x/--y place each image; --d delays its flight (0 = first). Centre images first looks best. -->
+      <img src="/img/a.webp" alt="" style="--x:-3vw;--y:15vw;--d:.15" loading="lazy">
+      <img src="/img/b.webp" alt="" style="--x:20vw;--y:5vw;--d:.08" loading="lazy">
+      <img src="/img/c.webp" alt="" style="--x:42vw;--y:30vw;--d:0" loading="lazy">
+      <img src="/img/d.webp" alt="" style="--x:70vw;--y:18vw;--d:.06" loading="lazy">
+      <img src="/img/e.webp" alt="" style="--x:85vw;--y:36vw;--d:.12" loading="lazy">
+    </div>
+    <h1 class="tz__title"><span class="l">Look</span>&nbsp;<span class="r">closer</span></h1>
+  </div>
+</section>
+<script type="module">
+  import { mountTelescopeFallback } from './telescope-zoom.js';
+  mountTelescopeFallback();
+</script>
