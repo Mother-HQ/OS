@@ -7,9 +7,9 @@ on:
   workflow_call:
     inputs:
       mother-ref:
-        description: Mother version to use for scripts. Keep equal to the @ref you call this workflow with.
+        description: Mother release tag for scripts, e.g. v0.1.1. Must equal the @tag in the uses line.
         type: string
-        default: v0.1
+        required: true
       node-version:
         type: string
         default: "22"
