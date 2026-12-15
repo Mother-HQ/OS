@@ -8,6 +8,7 @@ Reusable, measured effects taken from Mother projects and rebuilt as plug-in tem
 | [daylight-globe](daylight-globe/SKILL.md) | Particle-globe background lit by the real sun, with optional live markers | ~3 kB JS + 15.6 kB data, no library |
 | [magnetic-3d-grid](magnetic-3d-grid/SKILL.md) | Gallery floating in 3D that tilts with the mouse, magnetic hover, click-to-preview | 1.5 kB JS + 0.8 kB CSS, no library |
 | [telescope-zoom](telescope-zoom/SKILL.md) | Pinned intro that zooms into a picture of nested rings as you scroll | 0.8 kB CSS + 0.4 kB fallback JS |
+| [dashboard-grid](dashboard-grid/SKILL.md) | Terminal panels you drag by the header, resize from the corners, hide, lock and save as named layouts (insert.trade style) | ~36 kB with react-grid-layout, React not included |
 | [scroll-story](scroll-story/SKILL.md) | Seven scroll-storytelling patterns in plain CSS (reveal, pinned steps, progress bar…) | 0.8 kB CSS + 0.5 kB fallback JS |
 
 ## Rules for every moving background or effect (OS §3.4, §3.12)
