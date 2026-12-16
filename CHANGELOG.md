@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.3.0 — 2026-12-15
+- Front-end skill `dashboard-grid`: drag, resize, hide, lock and save terminal panels, reverse-engineered from insert.trade on react-grid-layout 2.4.0, with a teardown of the original and a browser test.
+
+## v0.2.0 — 2026-12-14
+- Front-end effects skills: glow-mark-signin, daylight-globe, magnetic-3d-grid, telescope-zoom, scroll-story, plus the rules every moving effect must meet.
+
 ## v0.1.2 — 2026-12-14
 - Command guard: optional project allowlist, `.claude/mother-guard-allow.json`. Each entry names one rule and a pattern that must match the whole command, so a chained command is still checked. Broken, too-broad (`.*`) or unknown-rule entries allow nothing. Found in UNAVI's shadow run: the guard would stop the clean-up of disposable test databases.
 - `check(command, allow)` takes the allowlist; new `loadAllow(projectDir)`. 82 tests.

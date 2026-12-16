@@ -1,0 +1,46 @@
+/* DashboardGrid. Uses the product's tokens where present: --ground, --panel, --panel-edit, --line, --ink, --muted, --accent. */
+.dg{position:relative;--dg-radius:16px}
+.dg__surface{position:relative}
+.dg__grid{user-select:none}                                   /* replaces react-draggable's page-wide selection hack */
+.dg__cells{position:absolute;inset:0;pointer-events:none;z-index:0}
+.dg__cells rect{stroke:color-mix(in srgb,var(--ink,#fff) 10%,transparent);stroke-width:1}
+
+/* Panel */
+.dg-panel{display:flex;flex-direction:column;overflow:hidden;border-radius:var(--dg-radius);
+  background:var(--panel,#16181d);border:1px solid color-mix(in srgb,var(--ink,#fff) 10%,transparent)}
+.dg-panel__head{flex:0 0 auto;display:flex;align-items:center;gap:8px;height:48px;padding:0 12px;
+  border-bottom:1px solid color-mix(in srgb,var(--ink,#fff) 10%,transparent);cursor:move}
+.dg[data-locked] .dg-panel__head{cursor:default}
+.dg-panel__title{font-weight:600;font-size:14px}
+.dg-panel__body{flex:1 1 auto;min-height:0;overflow:auto;user-select:text}
+.dg-panel__icon{position:absolute;inset:0;display:grid;place-items:center;font-size:32px;color:var(--ink,#fff);
+  opacity:0;pointer-events:none;transition:opacity .12s}
+.dg-panel__icon svg{width:36px;height:36px}
+
+/* Edit mode, all in CSS: while any panel is dragged or resized, every panel hides its content and shows its icon.
+   Content stays mounted (charts, sockets, scroll position are kept) and nothing re-renders. */
+.dg__grid:has(.react-draggable-dragging,.resizing) .dg-panel{background:var(--panel-edit,#232833)}
+.dg__grid:has(.react-draggable-dragging,.resizing) .dg-panel>:not(.dg-panel__icon){opacity:0}
+.dg__grid:has(.react-draggable-dragging,.resizing) .dg-panel__icon{opacity:1}
+.dg-panel.react-draggable-dragging,.dg-panel.resizing{
+  background:color-mix(in srgb,var(--accent,#7c9cff) 35%,var(--panel,#16181d))!important;
+  border-color:color-mix(in srgb,var(--accent,#7c9cff) 60%,transparent);z-index:3}
+
+/* Where the panel will land */
+.dg .react-grid-item.react-grid-placeholder{background:var(--accent,#7c9cff);opacity:.18;border-radius:var(--dg-radius);transition-duration:.1s}
+
+/* Resize handles: bottom-left and bottom-right corners, visible on hover */
+.dg .react-grid-item>.react-resizable-handle{z-index:20;opacity:0;transition:opacity .15s}
+.dg .react-grid-item:hover>.react-resizable-handle,.dg .react-grid-item.resizing>.react-resizable-handle{opacity:1}
+.dg .react-grid-item>.react-resizable-handle::after{border-color:var(--muted,#9aa3b2)!important}
+
+/* Layout menu */
+.dg-menu{position:relative;display:flex;justify-content:flex-end;padding:0 8px 8px}
+.dg-menu__button{height:32px;padding:0 12px;border-radius:8px;border:1px solid color-mix(in srgb,var(--ink,#fff) 15%,transparent);background:transparent;color:inherit;cursor:pointer}
+.dg-menu__panel{position:absolute;right:8px;top:40px;z-index:50;display:grid;gap:6px;min-width:240px;padding:12px;border-radius:12px;
+  background:var(--panel,#16181d);border:1px solid color-mix(in srgb,var(--ink,#fff) 12%,transparent);box-shadow:0 12px 32px rgba(0,0,0,.35)}
+.dg-menu__row{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.dg-menu__item{display:flex;gap:8px;align-items:center;text-align:left;background:none;border:0;color:inherit;padding:4px 2px;cursor:pointer}
+.dg-menu__item[aria-current=true]{color:var(--accent,#7c9cff);font-weight:600}
+
+@media (prefers-reduced-motion:reduce){.dg .react-grid-item{transition:none!important}.dg-panel__icon{transition:none}}
