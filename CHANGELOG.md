@@ -1,7 +1,10 @@
 # Changelog
 
+## Unreleased
+- Front-end skill `dashboard-grid`: the notes on, and every mention of, the outside product its behaviour was modelled on are removed, on the owner's instruction of 31 Dec 2026. No code or behaviour changed.
+
 ## v0.3.0 — 2026-12-15
-- Front-end skill `dashboard-grid`: drag, resize, hide, lock and save terminal panels, reverse-engineered from insert.trade on react-grid-layout 2.4.0, with a teardown of the original and a browser test.
+- Front-end skill `dashboard-grid`: drag, resize, hide, lock and save terminal panels, on react-grid-layout 2.4.0, with a browser test.
 
 ## v0.2.0 — 2026-12-14
 - Front-end effects skills: glow-mark-signin, daylight-globe, magnetic-3d-grid, telescope-zoom, scroll-story, plus the rules every moving effect must meet.

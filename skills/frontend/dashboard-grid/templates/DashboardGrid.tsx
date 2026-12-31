@@ -1,7 +1,6 @@
 'use client';
 // DashboardGrid: panels the user can drag by their header, resize from either bottom corner, hide, lock and save as named
-// layouts. Reverse-engineered from insert.trade's room terminal (see references/insert-trade-teardown.md) on
-// react-grid-layout v2 (MIT). What makes it feel fast:
+// layouts. Built on react-grid-layout v2 (MIT). What makes it feel fast:
 //   - while anything is dragged or resized, every panel's content goes transparent and a large type icon shows instead,
 //     driven purely by CSS :has() (dashboard-grid.css). Charts, order books and sockets stay mounted: nothing re-renders;
 //   - a faint cell grid appears only while editing, so users see where a panel will snap;
@@ -19,9 +18,9 @@ export type Panel = BlockDef & { node: ReactNode; header?: ReactNode };
 export type DashboardGridProps = {
   screen: string;                 // storage key for this screen's layouts
   panels: Panel[];
-  cols?: number;                  // insert.trade: 16
-  rowHeight?: number;             // insert.trade: 35 px
-  gap?: number;                   // insert.trade: 8 px between panels and around the edge
+  cols?: number;                  // default 16
+  rowHeight?: number;             // default 35 px
+  gap?: number;                   // default 8 px between panels and around the edge
   store?: LayoutStore;            // default: this browser (localStorage)
   locked?: boolean;               // start locked
   minWidth?: number;              // below this container width the grid becomes one column and is not editable
