@@ -1,11 +1,11 @@
 ---
 name: mother-dashboard-grid
-description: Build a terminal or dashboard whose panels the user can drag by their header, resize from the corners, hide, lock and save as named layouts, like insert.trade's trading room. Use whenever a product needs movable or resizable panels, tabs, widgets or cards, a customisable workspace or trading terminal, "drag to rearrange", "resize the tabs", saved layouts or presets, even if the user does not name a library.
+description: Build a terminal or dashboard whose panels the user can drag by their header, resize from the corners, hide, lock and save as named layouts. Use whenever a product needs movable or resizable panels, tabs, widgets or cards, a customisable workspace or trading terminal, "drag to rearrange", "resize the tabs", saved layouts or presets, even if the user does not name a library.
 ---
 
 # Dashboard grid: drag, resize, hide, lock, save
 
-Reverse-engineered from insert.trade's room terminal (full teardown: `references/insert-trade-teardown.md`) and rebuilt on **react-grid-layout v2.4.0** (MIT). Measured cost: about 36 kB gzipped for the library and these templates together, React not included. The library does the dragging, resizing, snapping and collision; this skill adds the parts that make insert.trade feel fast and finished.
+Built on **react-grid-layout v2.4.0** (MIT). Measured cost: about 36 kB gzipped for the library and these templates together, React not included. The library does the dragging, resizing, snapping and collision; this skill adds the parts that make a layout feel fast and finished.
 
 ![While dragging: content becomes icons, the cell grid shows](preview.png)
 
